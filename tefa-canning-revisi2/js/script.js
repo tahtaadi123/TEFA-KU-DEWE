@@ -1,6 +1,62 @@
 /* Navigasi antar halaman */
 const V=['home','organisasi','eduwisata','kemitraan','formulir-permintaan','kontak'];
 let selectedVisitDate='';
+const hero=document.getElementById('hero');
+const compactHome=new URLSearchParams(location.search).get('compact')==='1';
+if(compactHome) document.body.classList.add('compact-home');
+let heroHasCollapsed=compactHome;
+let heroResetPending=false;
+function updateHero(){
+  if(!hero) return;
+  if(heroResetPending){
+    if(window.scrollY<=80) heroResetPending=false;
+  }else if(window.scrollY>80){
+    heroHasCollapsed=true;
+  }
+  hero.classList.toggle('page-banner',heroHasCollapsed);
+}
+addEventListener('scroll',updateHero,{passive:true});
+updateHero();
+document.querySelectorAll('nav a[href="index.html"], nav a[href="index.html#hero"]').forEach(link=>{
+  link.addEventListener('click',()=>{
+    heroHasCollapsed=false;
+    heroResetPending=window.scrollY>80;
+    if(hero){
+      hero.classList.remove('page-banner');
+    }
+  });
+});
+
+const revealScope=document.querySelector('#home, #eduwisata, #kemitraan, #organisasi, #formulir-permintaan');
+if(revealScope){
+  const revealItems=[
+    ...revealScope.querySelectorAll('h1,h2,h3,p,.lb,img'),
+    ...document.querySelectorAll('.hero h1,.hero .lb,.hero p,.hero .scroll-cue,.rw')
+  ];
+  const sectionDelays=new Map();
+  revealItems.forEach(item=>{
+    const section=item.closest('.hb, .sec, .edu-facts, .partnership-areas, .org')||revealScope;
+    const index=sectionDelays.get(section)||0;
+    sectionDelays.set(section,index+1);
+    item.classList.add('reveal-item');
+    item.style.setProperty('--reveal-delay',`${Math.min(index*0.2,1.2)}s`);
+  });
+  document.body.classList.add('motion-ready');
+  if('IntersectionObserver' in window){
+    const revealObserver=new IntersectionObserver(entries=>{
+      entries.forEach(entry=>{
+        if(entry.isIntersecting){
+          entry.target.classList.add('is-visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    },{threshold:0.12});
+    revealItems.forEach(item=>revealObserver.observe(item));
+  }else{
+    revealItems.forEach(item=>item.classList.add('is-visible'));
+  }
+}
+
 function go(){
   const page=V.includes(document.body.dataset.page)?document.body.dataset.page:'home';
   document.querySelectorAll('[data-v]').forEach(a=>a.classList.toggle('on',a.dataset.v===page));
