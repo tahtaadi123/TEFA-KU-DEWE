@@ -27,7 +27,7 @@ document.querySelectorAll('nav a[href="index.html"], nav a[href="index.html#hero
   });
 });
 
-const revealScope=document.querySelector('#home, #eduwisata, #kemitraan, #organisasi, #formulir-permintaan');
+const revealScope=document.querySelector('#home, #eduwisata, #kemitraan, #organisasi, formulir-permintaan');
 if(revealScope){
   const revealItems=[
     ...revealScope.querySelectorAll('h1,h2,h3,p,.lb,img'),
@@ -39,7 +39,7 @@ if(revealScope){
     const index=sectionDelays.get(section)||0;
     sectionDelays.set(section,index+1);
     item.classList.add('reveal-item');
-    item.style.setProperty('--reveal-delay',`${Math.min(index*0.2,1.2)}s`);
+    item.style.setProperty('--reveal-delay',`${Math.min(index*0.2,0.5)}s`);
   });
   document.body.classList.add('motion-ready');
   if('IntersectionObserver' in window){
@@ -103,7 +103,12 @@ if(menuToggle&&siteNav){
 /* Jejaring mitra: filter tahun dan urutan nama */
 /* Isi M dengan data mitra resmi, format: ["Nama mitra","Bidang kerja sama",tahun].
    Selama M kosong, bagian "Jejaring kolaborasi" otomatis disembunyikan. */
-const M=[];
+const M=[  
+  ["Nama Mitra A (contoh)","Bidang kerja sama (data contoh)",2022],
+  ["Nama Mitra B (contoh)","Bidang kerja sama (data contoh)",2023],
+  ["Nama Mitra C (contoh)","Bidang kerja sama (data contoh)",2023],
+  ["Nama Mitra D (contoh)","Bidang kerja sama (data contoh)",2024]
+];
 const mitraSection=document.getElementById('jejaring-mitra');
 if(mitraSection) mitraSection.hidden=!M.length;
 const mb=document.getElementById('mitra');
